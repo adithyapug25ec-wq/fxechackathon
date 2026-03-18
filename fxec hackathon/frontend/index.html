@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Health Prediction System</title>
+    <!-- Modern Font: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <!-- jsPDF for Report Generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <!-- Google Identity Services for Sign-In -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+
+<body>
+    <!-- Abstract Background Elements -->
+    <div class="bg-shape shape-1"></div>
+    <div class="bg-shape shape-2"></div>
+    <div class="bg-shape shape-3"></div>
+
+    <div class="container">
+        <header>
+            <div class="logo">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path
+                        d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
+                        fill="url(#grad1)" />
+                    <defs>
+                        <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#FF416C;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#FF4B2B;stop-opacity:1" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <h1>CardioSmart AI</h1>
+            </div>
+            <p>Advanced predictive analytics for early-stage disease detection</p>
+
+            <!-- User Profile (Initially Hidden) -->
+            <div class="user-profile hidden" id="userProfile"
+                style="margin-top: 1.5rem; display: flex; align-items: center; justify-content: center; gap: 1rem; background: rgba(30, 41, 59, 0.5); width: fit-content; margin-inline: auto; padding: 0.5rem 1rem; border-radius: 50px; border: 1px solid rgba(255,255,255,0.1);">
+                <img src="" alt="User Avatar" id="userAvatar"
+                    style="width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--primary-color);">
+                <span id="userName" style="font-weight: 500; font-size: 0.95rem;"></span>
+                <button id="logoutBtn"
+                    style="background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.3); color: #fca5a5; padding: 0.4rem 0.8rem; border-radius: 20px; cursor: pointer; font-size: 0.8rem; font-weight: 600; margin-left: 0.5rem; transition: all 0.2s;">Logout</button>
+            </div>
+        </header>
+
+        <!-- Login View Container -->
+        <main class="login-container" id="loginContainer"
+            style="display: flex; justify-content: center; align-items: center; min-height: 40vh;">
+            <section class="glass-panel text-center"
+                style="max-width: 450px; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 1.5rem; animation: slideIn 0.5s ease;">
+                <div
+                    style="background: rgba(99, 102, 241, 0.1); width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--primary-color); margin-bottom: -0.5rem;">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                </div>
+                <h2 id="authTitle">Secure Access</h2>
+                <p style="color: var(--text-secondary); font-size: 0.95rem;" id="authDesc">Please sign in to access your predictive health dashboard.</p>
+
+                <!-- Standard Login Form -->
+                <form id="standardLoginForm" style="width: 100%; display: flex; flex-direction: column; gap: 1rem; text-align: left;">
+                    <div class="input-group">
+                        <label for="loginUsername">Username</label>
+                        <input type="text" id="loginUsername" required placeholder="example_user">
+                    </div>
+                    <div class="input-group">
+                        <label for="loginPassword">Password</label>
+                        <input type="password" id="loginPassword" required placeholder="••••••••">
+                    </div>
+                    <div id="loginError" style="color: #ef4444; font-size: 0.85rem; text-align: center; display: none;"></div>
+                    <button type="submit" class="btn-primary" style="margin-top: 0.5rem;">Sign In</button>
+                    <p style="text-align: center; font-size: 0.9rem; margin-top: 0.5rem;">
+                        Don't have an account? <a href="#" id="showRegisterLink" style="color: var(--primary-color); text-decoration: none; font-weight: 600;">Create one</a>
+                    </p>
+                </form>
+
+                <!-- Standard Register Form (Hidden initially) -->
+                <form id="standardRegisterForm" class="hidden" style="width: 100%; display: flex; flex-direction: column; gap: 1rem; text-align: left;">
+                    <div class="input-group">
+                        <label for="regName">Full Name</label>
+                        <input type="text" id="regName" required placeholder="John Doe">
+                    </div>
+                    <div class="input-group">
+                        <label for="regUsername">Username</label>
+                        <input type="text" id="regUsername" required placeholder="example_user">
+                    </div>
+                    <div class="input-group">
+                        <label for="regPassword">Password</label>
+                        <input type="password" id="regPassword" required placeholder="••••••••">
+                    </div>
+                    <div id="registerError" style="color: #ef4444; font-size: 0.85rem; text-align: center; display: none;"></div>
+                    <button type="submit" class="btn-primary" style="margin-top: 0.5rem;">Create Account</button>
+                    <p style="text-align: center; font-size: 0.9rem; margin-top: 0.5rem;">
+                        Already have an account? <a href="#" id="showLoginLink" style="color: var(--primary-color); text-decoration: none; font-weight: 600;">Sign in</a>
+                    </p>
+                </form>
+
+                <div class="form-divider" style="width: 100%; margin: 1rem 0;">
+                    <span>OR CONTINUE WITH</span>
+                </div>
+
+                <!-- Google Sign-In elements -->
+                <!-- Replace 'YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com' with your actual OAuth Client ID -->
+                <div id="g_id_onload"
+                    data-client_id="YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com"
+                    data-context="signin" data-ux_mode="popup" data-callback="handleCredentialResponse"
+                    data-auto_prompt="false">
+                </div>
+
+                <div class="g_id_signin" data-type="standard" data-shape="rectangular" data-theme="outline"
+                    data-text="signin_with" data-size="large" data-logo_alignment="center" style="width: 100%; display: flex; justify-content: center;">
+                </div>
+
+                <p style="font-size: 0.8rem; color: rgba(255,255,255,0.3); margin-top: 1rem;">Note: For this Hackathon
+                    demo, replace the Google Client ID in index.html to enable full Google Auth.</p>
+            </section>
+        </main>
+
+        <!-- Main Dashboard View -->
+        <main class="dashboard hidden" id="mainDashboard">
+            <!-- Left Side: Input Form & Upload -->
+            <section class="glass-panel form-section">
+                <!-- Report Scanner Section -->
+                <div class="report-scanner">
+                    <h2>Smart Report Scanner</h2>
+                    <p class="scanner-desc">Upload your lab report or prescription to automatically extract patient
+                        biometrics.</p>
+                    <div class="upload-area" id="dropZone">
+                        <div class="upload-icon">
+                            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="17 8 12 3 7 8"></polyline>
+                                <line x1="12" y1="3" x2="12" y2="15"></line>
+                            </svg>
+                        </div>
+                        <p>Drag & drop your report here or <span class="browse-text">Browse Files</span></p>
+                        <input type="file" id="fileInput" accept=".pdf,.png,.jpg,.jpeg" class="hidden-input">
+                    </div>
+                    <div class="upload-loading hidden" id="uploadLoading">
+                        <div class="spinner small-spinner"></div>
+                        <span>Scanning Document with AI...</span>
+                    </div>
+                    <div class="upload-success hidden" id="uploadSuccess">
+                        <span>✅ Data successfully extracted! Form is populated.</span>
+                    </div>
+                </div>
+
+                <div class="form-divider">
+                    <span>OR ENTER MANUALLY</span>
+                </div>
+
+                <h2 style="margin-top: 1rem;">Patient Biometrics</h2>
+                <form id="predictionForm">
+                    <div class="form-grid">
+                        <div class="input-group">
+                            <label for="Age">Age (Years)</label>
+                            <input type="number" id="Age" name="Age" required min="18" max="120" placeholder="e.g. 45">
+                        </div>
+                        <div class="input-group">
+                            <label for="BMI">BMI</label>
+                            <input type="number" id="BMI" name="BMI" required step="0.1" min="10" max="60"
+                                placeholder="e.g. 24.5">
+                        </div>
+                        <div class="input-group">
+                            <label for="Systolic_BP">Systolic BP (mmHg)</label>
+                            <input type="number" id="Systolic_BP" name="Systolic_BP" required min="80" max="250"
+                                placeholder="e.g. 120">
+                        </div>
+                        <div class="input-group">
+                            <label for="Diastolic_BP">Diastolic BP (mmHg)</label>
+                            <input type="number" id="Diastolic_BP" name="Diastolic_BP" required min="50" max="150"
+                                placeholder="e.g. 80">
+                        </div>
+                        <div class="input-group">
+                            <label for="Cholesterol">Cholesterol (mg/dL)</label>
+                            <input type="number" id="Cholesterol" name="Cholesterol" required min="100" max="400"
+                                placeholder="e.g. 190">
+                        </div>
+                        <div class="input-group">
+                            <label for="Heart_Rate">Resting Heart Rate (bpm)</label>
+                            <input type="number" id="Heart_Rate" name="Heart_Rate" required min="40" max="200"
+                                placeholder="e.g. 72">
+                        </div>
+                        <div class="input-group">
+                            <label for="Glucose">Fasting Glucose (mg/dL)</label>
+                            <input type="number" id="Glucose" name="Glucose" required min="50" max="300"
+                                placeholder="e.g. 95">
+                        </div>
+                        <div class="input-group">
+                            <label for="Smoking">Smoking Status</label>
+                            <select id="Smoking" name="Smoking" required>
+                                <option value="0">Non-Smoker</option>
+                                <option value="1">Smoker</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" id="submitBtn" class="btn-primary">
+                        <span>Analyze Risk Profile</span>
+                        <div class="loader hidden" id="btnLoader"></div>
+                    </button>
+                    <!-- Loading overlay -->
+                    <div id="loadingOverlay" class="hidden">
+                        <div class="spinner"></div>
+                        Generating AI Prediction...
+                    </div>
+                </form>
+            </section>
+
+            <!-- Right Side: Results -->
+            <section class="glass-panel results-section hidden" id="resultsSection">
+                <div class="results-header">
+                    <h2>Analysis Results</h2>
+                </div>
+
+                <div class="risk-meter-container">
+                    <div class="risk-circle" id="riskCircle">
+                        <svg class="progress-ring" height="160" width="160">
+                            <circle class="progress-ring__circle_bg" stroke-width="12" fill="transparent" r="70" cx="80"
+                                cy="80" />
+                            <circle class="progress-ring__circle" stroke-width="12" fill="transparent" r="70" cx="80"
+                                cy="80" />
+                        </svg>
+                        <div class="risk-content">
+                            <span class="score-label">Risk Level</span>
+                            <span class="score-value" id="riskLevelText">--</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alerts-container">
+                    <h3>Personalized AI Alerts</h3>
+                    <div id="alertsList" class="alerts-list">
+                        <!-- Alerts will be injected here via JS -->
+                    </div>
+                </div>
+
+                <div class="recommendations-container hidden" id="recommendationsContainer">
+                    <h3>Urgent Expert Recommendations</h3>
+                    <ul id="recommendationsList" class="recommendations-list">
+                        <!-- Recommendations will be injected here via JS -->
+                    </ul>
+                </div>
+
+                <div class="ai-chat-container">
+                    <h3>AI Health Buddy</h3>
+                    <div class="ai-chat-box">
+                        <div class="ai-avatar">AI</div>
+                        <div class="ai-message" id="aiMessageText">
+                            <!-- Typing animation text inserted here -->
+                        </div>
+                    </div>
+                </div>
+
+                <div class="report-actions">
+                    <button type="button" id="downloadReportBtn" class="btn-secondary hidden">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                        <span>Download Full Report</span>
+                    </button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
